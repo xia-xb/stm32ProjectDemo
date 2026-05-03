@@ -1,0 +1,57 @@
+# =============================================================================
+#                       可执行文件生成与后期处理
+# =============================================================================
+
+#---------------------------- 收集源文件 --------------------------------------
+# 使用通配符收集 app/src 目录下所有的 .c 文件
+# 注意：GLOB 不会在新增/删除文件时自动重新运行 CMake，仅用于小型或固定项目
+file(GLOB SOURCES
+    "app/src/*.c"
+)
+
+#---------------------------- 创建可执行文件 ----------------------------------
+# 这里的 ${PROJECT_NAME} 继承自顶层的项目名称 "stm32Project"
+# ${SOURCES} 包含上一步收集到的所有源文件
+add_executable(${PROJECT_NAME}
+    ${SOURCES}
+)
+
+#---------------------------- 链接库 ----------------------------------------
+# 将主外设库 (project_lib) 和核心启动/系统文件 (project_core) 链接到可执行文件
+# PRIVATE 表示这些库仅用于当前目标，不传递给依赖它的其他目标（此处没有其他目标依赖 app）
+target_link_libraries(${PROJECT_NAME} PRIVATE project_lib project_core)
+
+#---------------------------- 链接器选项 --------------------------------------
+target_link_options(${PROJECT_NAME}
+    PRIVATE
+        -mcpu=cortex-m3          # 确保链接时使用正确的 ARM 架构
+        -mthumb                  # Thumb 模式
+        -mfloat-abi=soft         # 软件浮点 ABI
+        --specs=nano.specs       # 使用 newlib-nano 精简 C 库，减小代码体积
+        -lnosys                  # 链接 nosys（空系统调用实现），避免链接错误
+        -Wl,--gc-sections        # 链接时垃圾回收，删除未使用的函数/数据段
+        -Wl,-Map=${PROJECT_NAME}.map   # 生成 map 文件，便于分析内存布局
+        -T ${CMAKE_SOURCE_DIR}/build/stm32f103c8t6.ld  # 指定链接脚本
+)
+
+#---------------------------- 后期构建步骤 ------------------------------------
+# 在可执行文件构建完成后，自动执行以下命令生成附加文件：
+# 1. 复制为 hex 文件（Intel Hex 格式），用于烧录
+# 2. 复制为 bin 文件（纯二进制），用于某些烧录工具
+# 3. 生成反汇编文件（带源代码，如果开启了 -g），用于调试分析
+# 4. 生成符号表，查看所有函数和变量地址
+# 5. 输出各段大小（text/data/bss），用于检查资源占用
+# 6. 将生成文件复制到output目录下
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${PROJECT_NAME}> ${PROJECT_NAME}.hex
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${PROJECT_NAME}> ${PROJECT_NAME}.bin
+    COMMAND ${CMAKE_OBJDUMP} -d -S $<TARGET_FILE:${PROJECT_NAME}> > ${PROJECT_NAME}.asm
+    COMMAND ${CMAKE_OBJDUMP} -t $<TARGET_FILE:${PROJECT_NAME}> > ${PROJECT_NAME}.sym
+    COMMAND ${CMAKE_SIZE} $<TARGET_FILE:${PROJECT_NAME}>
+
+    COMMAND cp ${PROJECT_NAME} ${CMAKE_SOURCE_DIR}/output
+    COMMAND cp ${PROJECT_NAME}.hex ${CMAKE_SOURCE_DIR}/output
+    COMMAND cp ${PROJECT_NAME}.bin ${CMAKE_SOURCE_DIR}/output
+    COMMAND cp ${PROJECT_NAME}.asm ${CMAKE_SOURCE_DIR}/output
+    COMMAND cp ${PROJECT_NAME}.sym ${CMAKE_SOURCE_DIR}/output
+)
