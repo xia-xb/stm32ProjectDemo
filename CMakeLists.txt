@@ -53,11 +53,13 @@ add_compile_options(
 
 #---------------------------- 全局头文件目录 ----------------------------------
 # 这些目录会被所有目标（库、可执行文件）继承
-# 包含应用层头文件、CMSIS 核心头文件、标准外设库头文件
+# 包含应用层头文件、CMSIS 核心头文件、标准外设库头文件、os头文件
 include_directories(
     ${PROJECT_SOURCE_DIR}/source/product/app/include
     ${PROJECT_SOURCE_DIR}/source/core/cm3/include
     ${PROJECT_SOURCE_DIR}/source/libs/std_periph_driver/include
+    ${PROJECT_SOURCE_DIR}/source/os/freertos20210700/include
+    ${PROJECT_SOURCE_DIR}/source/os/freertos20210700/portable/GCC/ARM_CM3
 )
 
 #---------------------------- 子目录引导 --------------------------------------
@@ -65,6 +67,8 @@ include_directories(
 #   product : 应用层，通常包含 main.c 和可执行文件的生成
 #   core    : 芯片核心支持，包含启动文件、中断向量表等
 #   libs    : 库文件，例如标准外设驱动、第三方组件
+#   os      : os文件，例如freertos
 add_subdirectory(${PROJECT_SOURCE_DIR}/source/product)
 add_subdirectory(${PROJECT_SOURCE_DIR}/source/core)
 add_subdirectory(${PROJECT_SOURCE_DIR}/source/libs)
+add_subdirectory(${PROJECT_SOURCE_DIR}/source/os)

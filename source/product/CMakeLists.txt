@@ -18,10 +18,14 @@ add_executable(${PROJECT_NAME}
 )
 
 # -------------------------- 链接库 ------------------------------------------
-# 将主外设库 (project_lib) 和核心启动/系统文件 (project_core) 链接到可执行文件
+# 将主外设库 (project_lib) 和核心启动/系统文件 (project_core)/os文件 (project_os) 链接到可执行文件
 # PRIVATE 表示这些库仅用于当前目标，不传递给依赖它的其他目标
 # （此处没有其他目标依赖 app，因此 PRIVATE 和 PUBLIC 效果一样）
-target_link_libraries(${PROJECT_NAME} PRIVATE project_lib project_core)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    project_lib
+    project_core
+    project_os
+)
 
 # -------------------------- 链接器选项 --------------------------------------
 target_link_options(${PROJECT_NAME}
