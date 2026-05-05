@@ -55,6 +55,7 @@ add_compile_options(
 # 这些目录会被所有目标（库、可执行文件）继承
 # 包含应用层头文件、CMSIS 核心头文件、标准外设库头文件、os头文件
 include_directories(
+    ${PROJECT_SOURCE_DIR}/source/config
     ${PROJECT_SOURCE_DIR}/source/product/app/include
     ${PROJECT_SOURCE_DIR}/source/core/cm3/include
     ${PROJECT_SOURCE_DIR}/source/libs/std_periph_driver/include
